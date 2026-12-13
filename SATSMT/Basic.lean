@@ -11,7 +11,7 @@ inductive Formula where
   | not (f : Formula)
   | and (f g : Formula)
   | or (f g : Formula)
-  deriving Repr
+  deriving Repr, DecidableEq
 
 def Formula.eval (a : Assignment) : Formula → Bool
   | .var n => a n
@@ -25,29 +25,40 @@ def Formula.size : Formula → Nat
   | .and f g => f.size + g.size + 1
   | .or f g => f.size + g.size + 1
 
-/-- Negate a formula by pushing the negation inward (De Morgan). -/
-def Formula.pushNeg : Formula → Formula
-  | .var n => .not (.var n)
-  | .not f => f
-  | .and f g => .or f.pushNeg g.pushNeg
-  | .or f g => .and f.pushNeg g.pushNeg
-
-inductive Lit | pos (n : Nat) | neg (n : Nat)
+inductive Lit where
+  | pos (n : Nat)
+  | neg (n : Nat)
   deriving Repr, DecidableEq
+
 abbrev Clause := List Lit
 abbrev CNF := List Clause
 
-def Lit.eval (a : Assignment) : Lit → Bool | .pos n => a n | .neg n => !a n
-def Lit.negate : Lit → Lit | .pos n => .neg n | .neg n => .pos n
-def Clause.eval (a : Assignment) (c : Clause) : Bool := c.any (Lit.eval a)
-def CNF.eval (a : Assignment) (φ : CNF) : Bool := φ.all (Clause.eval a)
-def Satisfiable (φ : CNF) : Prop := ∃ a, φ.eval a = true
+def evalLit (a : Assignment) : Lit → Bool
+  | .pos n => a n
+  | .neg n => !(a n)
+
+/-- The opposite literal: `xₙ` becomes `¬xₙ` and back. -/
+def flipLit : Lit → Lit
+  | .pos n => .neg n
+  | .neg n => .pos n
+
+def evalClause (a : Assignment) : Clause → Bool
+  | [] => false
+  | l :: c => evalLit a l || evalClause a c
+
+def evalCNF (a : Assignment) : CNF → Bool
+  | [] => true
+  | c :: φ => evalClause a c && evalCNF a φ
+
+def Satisfiable (φ : CNF) : Prop := ∃ a, evalCNF a φ = true
 
 def allBits : Nat → List (List Bool)
   | 0 => [[]]
   | n+1 => (allBits n).flatMap fun bs => [false :: bs, true :: bs]
+
 def toAssign (bs : List Bool) : Assignment := fun i => bs.getD i false
+
 def solve (φ : CNF) (n : Nat) : Option (List Bool) :=
-  (allBits n).find? fun bs => φ.eval (toAssign bs)
+  (allBits n).find? fun bs => evalCNF (toAssign bs) φ
 
 end SATSMT

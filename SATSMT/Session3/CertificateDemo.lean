@@ -40,15 +40,12 @@ theorem clear_low' (x : BitVec 4) : (x &&& (x - 1)) &&& x = x &&& (x - 1) := by
 /-! ## 3. Solver says SAT → the model is a counterexample
 
 For SAT answers the certificate is just the assignment, which is easy to check.
-`#guard_msgs` keeps the build green. For the live demo, delete the
-`#guard_msgs` line and the docstring above it to see the red error. -/
-/--
-error: The prover found a counterexample, consider the following assignment:
-x = 255#8
--/
-#guard_msgs in
-theorem bogus (x : BitVec 8) : x + 1 > x := by
-  bv_decide
+
+**Observe and Infer:** `x + 1 > x` is true for every natural number `x`. Is it true for every
+8-bit word? Uncomment the theorem below (select both lines and press `Ctrl+/`) and read what
+`bv_decide` says. Why is its answer a counterexample? Comment it out again afterwards. -/
+-- theorem add_one_gt (x : BitVec 8) : x + 1 > x := by
+--   bv_decide
 
 /-! ## 4. Some goals never reach the SAT solver
 

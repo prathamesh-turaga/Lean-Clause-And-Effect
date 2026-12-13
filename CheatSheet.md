@@ -13,49 +13,58 @@
 | `theorem name : P := …` / `example : P := …` | named / unnamed proof |
 | `by` | start writing tactics |
 | `sorry` | hole, to be filled later |
+| `∀ x, P x` / `∃ x, P x` | for all / there exists (type `\forall`, `\exists`) |
+| `P → Q` | if `P` then `Q` (type `\to`) |
 
 ## Tactics
 
-Session 1: `rfl`, `cases`, `simp`, `<;>`, `decide`. Session 2: the rest.
-
-| Tactic | Example |
-|---|---|
-| `rfl` | `CNF.eval (fun _ => true) [[.pos 0]] = true` |
-| `simp [defs]` | `simp [negate]` unfolds and simplifies |
-| `decide` | `solve pigeonhole32 6 = none` (runs the solver) |
-| `cases p` | one goal for `sanchi`, one for `jhutho` |
-| `t <;> s` | `cases p <;> simp [negate]` |
-| `intro x` | assume an assignment, or the left side of `→` |
-| `exact e` | `exact ⟨a, h⟩` |
-| `unfold f` | `unfold Satisfiable` |
-| `⟨a, h⟩` / `exists a` | give a satisfying assignment for `Satisfiable φ` |
-| `obtain ⟨a, h⟩ := h'` | take the satisfying assignment out of `h' : Satisfiable φ`; also splits an "and" |
-| `·` | focus on one goal after a split |
-| `rcases h with h \| h` | split "literal true or rest of clause true" |
-| `rintro ⟨a, h⟩` | `intro` and `obtain` together |
-| `induction φ` | prove a fact for every list of clauses, or every formula tree |
-| `rw [eq]` | `rw [eval_append] at h` |
-| `simp at h` | simplify a hypothesis |
-| `simp?` | show which facts `simp` used |
-| `simp only [..]` | simplify with just these facts |
+| Session | Tactic | Example |
+|---|---|---|
+| 1 | `rfl` | `evalCNF (fun _ => true) [[.pos 0]] = true`: both sides compute to the same thing |
+| 1 | `decide` | `solve chain3 3 = none` (runs the solver) |
+| 1 | `cases p` | one goal for `sachcha`, one for `jhutha` |
+| 1 | `simp [defs]` | `simp [negate]` unfolds and simplifies |
+| 1 | `t <;> s` | `cases p <;> simp [negate]`: run `s` on every goal `t` made |
+| 2 | `unfold f` | `unfold Satisfiable` |
+| 2 | `exact e` | `exact ⟨a, h⟩` |
+| 2 | `⟨a, h⟩` | give a satisfying assignment `a` and the proof `h` that it works |
+| 2 | `intro h` | assume the left side of `→`, or take an arbitrary `x` for `∀ x` |
+| 2 | `obtain ⟨a, h⟩ := h'` | take the witness out of `h' : Satisfiable φ`; also splits an "and" |
+| 2 | `induction φ with …` | prove a fact for every list of clauses, or every formula tree |
+| 2 | `rw [eq]` / `rw [← eq]` | rewrite with `eq`, left to right / right to left |
+| 2 | `rw [eq] at h`, `simp … at h` | the same, in the hypothesis `h` |
+| 2 | `have h : P := …` | prove an intermediate fact, then use it (forwards) |
+| 2 | `apply e` | work backwards: with `e : P → Q` and goal `Q`, the goal becomes `P` |
+| 3 | `obtain h₁ \| h₂ := h` | split an "or" into two cases (optional exercise) |
+| 3 | `·` | start the proof of one case |
 
 ## Automation (Session 3)
 
 | Tactic | What it does |
 |---|---|
-| `decide` | runs a decision procedure (brute force) |
+| `decide` | tries every case (brute force) |
 | `omega` | linear arithmetic over `Nat` and `Int` |
-| `grind` | congruence closure, E-matching, case splits |
-| `bv_decide` | bit-blasts to SAT and checks the certificate |
-| `bv_decide?` | same, and suggests a replayable proof |
-| `bv_check "f.lrat"` | checks a saved certificate, no solver |
+| `grind` | SMT-style reasoning: congruence closure, E-matching, case splits, arithmetic |
+| `simp_all` | simplifies the goal and every hypothesis with each other |
+| `bv_decide` | bit-blasts a `BitVec` goal to SAT; Lean checks the solver's certificate |
+| `bv_decide?` | the same, and saves the certificate |
+| `bv_check "f.lrat"` | checks a saved certificate, with no solver |
+
+## Your own tactics (Session 3)
+
+| Write | Meaning |
+|---|---|
+| `macro "name" : tactic => `(tactic\| …)` | a new name for a sequence of tactics |
+| `syntax "name" : tactic` then `macro_rules` | several strategies; the newest is tried first |
+| `first \| t₁ \| t₂` | try `t₁`; if it fails, try `t₂` |
+| `elab "name" : tactic => do …` | a tactic that can read the goal |
 
 ## Coming from Mathlib
 
 | Mathlib | Core Lean |
 |---|---|
 | `lemma` | `theorem` |
-| `use x` | `exists x` or `exact ⟨x, _⟩` |
+| `use x` | `exact ⟨x, _⟩` |
 | `ℕ` | `Nat` |
 | `ℝ` | not in core |
 | `ring`, `linarith` | `omega`, `grind` |

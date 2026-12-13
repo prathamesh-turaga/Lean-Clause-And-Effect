@@ -128,12 +128,13 @@ Things to know:
 |---|---|
 | `SATSMT/Exercises/S1_Programming.lean` | 1: write a SAT solver, check it on examples |
 | `SATSMT/Exercises/S2_Proving.lean` | 2: prove your programs correct for every input |
-| `SATSMT/Automation.lean`, `SATSMT/CertificateDemo.lean`, `SATSMT/Tactics.lean` | 3: let solvers find proofs |
+| `SATSMT/Session3/` (`Automation.lean`, `CertificateDemo.lean`, `Tactics.lean`) | 3: let solvers find proofs |
 | `SATSMT/Basic.lean` | definitions shared by Sessions 2 and 3 |
+| `SATSMT/S2Facts.lean` | facts that Session 2 uses without proving them, with their proofs |
 | `web/` | browser versions of the Session 1 and 2 files |
 | `CheatSheet.md` | one page of syntax and tactics |
 
-Exercises are marked `**TO DO:**`. Replace each `sorry` with your answer.
+Exercises are marked `**Exercise:**`. Replace each `sorry` with your answer.
 
 CaDiCaL, the SAT solver used in Session 3, comes with Lean, so there is nothing extra to
 install.

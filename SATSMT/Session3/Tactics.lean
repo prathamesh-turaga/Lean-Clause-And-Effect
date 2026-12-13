@@ -9,7 +9,7 @@ namespace SATSMT.Tactics
 
 open SATSMT
 
-attribute [local simp] Lit.eval Clause.eval CNF.eval
+attribute [local simp] evalLit evalClause evalCNF
 
 /-! ## Level 1: `macro`, a name for a sequence of tactics
 
@@ -19,10 +19,11 @@ Read it as: "whenever the tactic `sat_simp` is written, replace it by this other
 part in backticks, `` `(tactic| ...) ``, is **quoted syntax**: a piece of Lean code treated as
 data. -/
 
-macro "sat_simp" : tactic => `(tactic| simp [Lit.eval, Clause.eval, CNF.eval] at *)
+macro "sat_simp" : tactic => `(tactic| simp [evalLit, evalClause, evalCNF] at *)
 
 example : ¬ Satisfiable [[]] := by
-  rintro ⟨a, h⟩
+  intro h
+  obtain ⟨a, h⟩ := h
   sat_simp
 
 /-! ## Level 2: `macro_rules`, a portfolio of strategies
@@ -40,13 +41,14 @@ macro_rules | `(tactic| sat_auto) => `(tactic| (sat_simp; done))
 macro_rules | `(tactic| sat_auto) => `(tactic| grind)
 
 example : ¬ Satisfiable [[]] := by
-  rintro ⟨a, h⟩
+  intro h
+  obtain ⟨a, h⟩ := h
   sat_auto
 
 example : (true && false) = false := by
   sat_auto
 
--- **TO DO:** write `macro "my_crush" : tactic` that tries `decide`, then `simp_all`,
+-- **Exercise:** write `macro "my_crush" : tactic` that tries `decide`, then `simp_all`,
 -- then `grind`, with `first | _ | _ | _`.
 /- Solution:
 macro "my_crush" : tactic => `(tactic| first | decide | simp_all | grind)
@@ -76,13 +78,10 @@ elab "witness_from" bs:term : tactic => withMainContext do
 example : Satisfiable [[.pos 0, .pos 1], [.neg 0]] := by
   witness_from [false, true]
 
--- On the wrong kind of goal we get our own error message.
-/--
-error: witness_from: goal is not `Satisfiable φ`, got
-  1 = 1
--/
-#guard_msgs in
-example : 1 = 1 := by
-  witness_from [true]
+/-! **Experiment:** uncomment the example below, which uses `witness_from` on the wrong kind of
+goal. Which line of the tactic produces the error message you see? Comment it out again
+afterwards. -/
+-- example : 1 = 1 := by
+--   witness_from [true]
 
 end SATSMT.Tactics
