@@ -1,0 +1,8 @@
+name = "SATSMT"
+version = "0.1.0"
+defaultTargets = ["SATSMT"]
+
+[[lean_lib]]
+name = "SATSMT"
+# Build every module present under SATSMT/, so the build works with or without Solutions/.
+globs = ["SATSMT.+"]
