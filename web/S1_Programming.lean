@@ -66,11 +66,18 @@ Brackets group, as in arithmetic: `!(a || b)`. -/
 def nand (a b : Bool) : Bool :=
  ! (a && b)
 
- -- **Correction**: Change this example to an arithmetic example
+#eval nand true true       -- expect: false
+#eval nand true false      -- expect: true
 
--- **Suggest**: a simple eval to test it on some values
--- #eval nand true true     -- expect: false  (uncomment when done)
--- #eval nand true false    -- expect: true  (uncomment when done)
+/-! **Exercise:** back to numbers. Define `sum_sq`, which computes `a * a + b * b`, following
+`strange_add` above. Then uncomment the `#eval`s below to test it on some values. -/
+
+def sum_sq (a b : Nat) : Nat :=
+  sorry
+
+-- #eval sum_sq 3 4           -- expect: 25  (uncomment when done)
+-- #eval sum_sq 0 5           -- expect: 25  (uncomment when done)
+-- #eval sum_sq 1 1           -- expect: 2  (uncomment when done)
 
 /-! ## 1.1 Build your own truth values (15 min)
 
