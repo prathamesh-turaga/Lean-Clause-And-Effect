@@ -8,6 +8,7 @@
 !/lean-toolchain
 !/SATSMT.lean
 !/SATSMT/
+!/web/
 
 # Solutions stay local until after the workshop
 /SATSMT/Solutions/

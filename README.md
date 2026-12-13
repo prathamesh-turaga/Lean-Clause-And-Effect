@@ -5,23 +5,60 @@ You will write a small SAT solver in Lean 4, then prove things about it.
 No previous Lean experience is needed.
 
 > **Draft.** These files will change before the workshop. Before each session, update
-> your copy with `git pull` (or download the ZIP again).
+> your copy with `git pull` (or download the ZIP again), or reopen the browser links below.
 
-## Install before the workshop
+## Two ways to take part
 
-Please do this before the first session. It takes about 15 minutes, most of it downloading.
-If something goes wrong, see [Troubleshooting](#troubleshooting).
+| | **A. Install Lean** (recommended) | **B. Use the browser** |
+|---|---|---|
+| Setup | about 15 minutes, before the workshop | none |
+| Sessions 1 and 2 | ✓ | ✓ |
+| Session 3 | ✓ | follow along on the projector |
+| Your work is saved | in your files | only while the tab is open: copy it somewhere |
 
-### 1. Install VS Code and the Lean 4 extension
+If you can, install Lean (A). Keep the browser (B) as a fallback in case something goes wrong
+on the day.
+
+---
+
+## A. Install Lean
+
+### A1. Install VS Code and the Lean 4 extension
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/).
 2. In VS Code, open the Extensions view (the four-squares icon on the left), search for
    **Lean 4**, and install the extension published by **leanprover**.
-3. The extension opens a setup guide. Follow it to install **elan**, the program that
-   installs and manages Lean versions. You can also install elan by hand, following
-   [lean-lang.org/install](https://lean-lang.org/install/).
 
-### 2. Get the workshop files
+### A2. Install elan (the Lean installer)
+
+**elan** installs Lean and picks the right Lean version for each project. Use **one** of
+these ways:
+
+* **From VS Code (easiest).** After installing the extension, a setup guide opens. Follow it;
+  it installs elan for you. If it does not open, press Ctrl+Shift+P (Cmd+Shift+P on a Mac),
+  type `Lean 4: Docs: Show Setup Guide`, and follow it.
+* **From a terminal, on Linux or macOS:**
+
+  ```bash
+  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+  ```
+
+  Press Enter to accept the default options. Then close the terminal and open a new one.
+
+* **From PowerShell, on Windows:**
+
+  ```powershell
+  curl -O --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.ps1
+  powershell -ExecutionPolicy Bypass -f elan-init.ps1
+  del elan-init.ps1
+  ```
+
+  Then close PowerShell and open a new one.
+
+To check: in a new terminal, `elan --version` should print a version number.
+The official instructions are at [lean-lang.org/install](https://lean-lang.org/install/).
+
+### A3. Get the workshop files
 
 With Git:
 
@@ -33,7 +70,7 @@ cd Lean-Clause-And-Effect
 Without Git: on the GitHub page, click **Code → Download ZIP**, unzip it, and open a terminal
 in the unzipped folder.
 
-### 3. Build once
+### A4. Build once
 
 In that folder, run:
 
@@ -45,7 +82,7 @@ The first time, this downloads the exact Lean version the files use (Lean 4.36.0
 hundred MB), then checks every file. It should end with `Build completed successfully`.
 Warnings saying `declaration uses 'sorry'` are expected: those are the exercises.
 
-### 4. Check that it works
+### A5. Check that it works
 
 1. In VS Code, use **File → Open Folder** and open the `Lean-Clause-And-Effect` folder.
    Open the folder, not a single file.
@@ -56,6 +93,32 @@ Warnings saying `declaration uses 'sorry'` are expected: those are the exercises
 
 If you see `10`, you are ready.
 
+---
+
+## B. Use the browser (no installation)
+
+[live.lean-lang.org](https://live.lean-lang.org/) runs Lean in your browser. These links open
+the exercise files directly:
+
+* **Session 1:** [open in the browser](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Fprathamesh-turaga%2FLean-Clause-And-Effect%2Fmain%2Fweb%2FS1_Programming.lean)
+* **Session 2:** [open in the browser](https://live.lean-lang.org/#url=https%3A%2F%2Fraw.githubusercontent.com%2Fprathamesh-turaga%2FLean-Clause-And-Effect%2Fmain%2Fweb%2FS2_Proving.lean)
+  (the definitions from `SATSMT/Basic.lean` are already pasted in at the top)
+
+The results appear in the panel on the right, as in VS Code. If a link does not load, open
+the file in the [`web/`](web/) folder on GitHub, click *Raw*, copy everything, and paste it
+into [live.lean-lang.org](https://live.lean-lang.org/).
+
+Things to know:
+
+* **Save your work.** The browser does not keep your answers when you close the tab. Copy them
+  into a text file now and then.
+* **Lean version.** The web editor may run a different Lean version from 4.36.0, so an
+  occasional message can differ. Tell us if something looks wrong.
+* **Session 3** uses `bv_decide`, which runs the SAT solver CaDiCaL on your machine. That
+  needs the installed version (A). In the browser, follow along on the projector.
+
+---
+
 ## What is in here
 
 | File | Session |
@@ -64,31 +127,22 @@ If you see `10`, you are ready.
 | `SATSMT/Exercises/S2_Proving.lean` | 2: prove your programs correct for every input |
 | `SATSMT/Automation.lean`, `SATSMT/CertificateDemo.lean`, `SATSMT/Tactics.lean` | 3: let solvers find proofs |
 | `SATSMT/Basic.lean` | definitions shared by Sessions 2 and 3 |
+| `web/` | browser versions of the Session 1 and 2 files |
 | `CheatSheet.md` | one page of syntax and tactics |
 
 Exercises are marked `**TO DO:**`. Replace each `sorry` with your answer.
 
-Session 3 uses `bv_decide`, which calls the SAT solver CaDiCaL. CaDiCaL comes with Lean,
-so there is nothing extra to install.
-
-## No installation? Use the browser
-
-For Sessions 1 and 2 you can use [live.lean-lang.org](https://live.lean-lang.org/) instead:
-
-* Session 1: paste the whole of `S1_Programming.lean`.
-* Session 2: paste `SATSMT/Basic.lean` first, then `S2_Proving.lean` below it, and delete the
-  line `import SATSMT.Basic`.
-
-The web editor may run a different Lean version, so a few things can behave differently.
-Session 3 needs a local installation.
+CaDiCaL, the SAT solver used in Session 3, comes with Lean, so there is nothing extra to
+install.
 
 ## Troubleshooting
 
-* **`lake: command not found`.** elan is not installed, or the terminal was opened before it
-  was. Close and reopen the terminal (or VS Code), then try again.
+* **`lake: command not found` or `elan: command not found`.** elan is not installed, or the
+  terminal was opened before it was. Close and reopen the terminal (or VS Code), then try again.
 * **Red errors on every `import` line in VS Code.** Run `lake build` in the folder first, then
   in VS Code run the command *Lean 4: Restart File* (Ctrl+Shift+P, or Cmd+Shift+P on a Mac).
 * **"Imports are out of date".** Click *Restart File* in the message.
-* **The Infoview stays empty.** Check that you opened the folder (step 4.1), not a single file.
+* **The Infoview stays empty.** Check that you opened the folder (step A5.1), not a single file.
 * **Windows:** if the download is very slow or blocked, your antivirus may be scanning it.
   Waiting usually works.
+* **Nothing works on the day?** Use the browser links (B) and ask for help in the break.
