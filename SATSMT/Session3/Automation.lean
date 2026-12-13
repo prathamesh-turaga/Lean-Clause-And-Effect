@@ -73,6 +73,64 @@ example (x y : Nat) (f : Nat → Nat) (h : x = y) (h2 : f x > 3) : f y + 1 > 4 :
 example (x : Nat) (f : Nat → Nat) (h : f x = x) : f (f x) = x := by grind
 -/
 
+/-! ### Telling `grind` about our definitions
+
+Recollect `clause_append` from Session 2: `++` on clauses means "or". Assume that we want to
+prove it with `grind`. -/
+
+theorem clause_append_try (a : Assignment) (c d : Clause) :
+    evalClause a (c ++ d) = (evalClause a c || evalClause a d) := by
+  induction c with
+  | nil => sorry
+  | cons l c ih => sorry
+
+/-! **Experiment:** replace both `sorry`s with `grind`, and read the failure message. `grind`
+does not unfold `evalClause`: it is our definition, and `grind` does not know it.
+
+We could list the definitions every time, as in `grind [evalClause]`. Or we declare them once,
+and every later `grind` in this file may use them:
+
+    attribute [local grind] evalLit flipLit evalClause
+
+`local` means: in this file only. You can also write `@[grind]` in front of a `def`. -/
+
+attribute [local grind] evalLit flipLit evalClause
+
+/-! Now plain `grind` closes both cases. The same works for a theorem: `@[grind =]` in front of
+it means "whenever you see the left side, you may replace it by the right side". -/
+
+@[grind =] theorem clause_append (a : Assignment) (c d : Clause) :
+    evalClause a (c ++ d) = (evalClause a c || evalClause a d) := by
+  induction c with
+  | nil => grind
+  | cons l c ih => grind
+
+/-! Now `grind` uses `clause_append` by itself, with no hints, even twice in a row: -/
+
+example (a : Assignment) (c d e : Clause) :
+    evalClause a (c ++ d ++ e) = (evalClause a c || evalClause a d || evalClause a e) := by
+  grind
+
+/-! **Experiment:** delete `@[grind =]` in front of `clause_append`. What happens to the
+example above? Put it back.
+
+What `grind` still does not do: induction, and splitting on a value it has no reason to look
+at. `evalLit a (flipLit l) = !evalLit a l` needs `cases l <;> grind`, not plain `grind`. Those
+choices stay with you.
+
+**Exercise:** declare `evalCNF` for `grind`, then prove that `++` on CNFs means "and", by
+induction with `grind` in each case. -/
+
+theorem cnf_append (a : Assignment) (φ ψ : CNF) :
+    evalCNF a (φ ++ ψ) = (evalCNF a φ && evalCNF a ψ) := by
+  sorry
+
+/- Solution: put `attribute [local grind] evalCNF` above the theorem, then
+  induction φ with
+  | nil => grind
+  | cons c φ ih => grind
+-/
+
 /-! ## `bv_decide`: bit-blasting to SAT
 
 `BitVec 8` is the type of 8-bit words. `^^^` is bitwise xor, `&&&` is bitwise and.
@@ -97,15 +155,8 @@ For practice with Session 2 tools, if you have time. From the clauses `l ∨ C` 
 conclude `C ∨ D`. Each line of an UNSAT certificate is checked by unit propagation, which is a
 chain of such steps.
 
-Recollect `clause_append` from Session 2: `++` on clauses means "or". It is proved again here,
-because this file does not import the Session 2 file. `flip_eval` says that flipping a literal
-flips its value. -/
-
-theorem clause_append (a : Assignment) (c d : Clause) :
-    evalClause a (c ++ d) = (evalClause a c || evalClause a d) := by
-  induction c with
-  | nil => simp [evalClause]
-  | cons l c ih => simp [evalClause, ih, Bool.or_assoc]
+It uses `clause_append` from the `grind` section above. `flip_eval` says that flipping a
+literal flips its value. -/
 
 theorem flip_eval (a : Assignment) (l : Lit) : evalLit a (flipLit l) = !evalLit a l := by
   cases l <;> simp [evalLit, flipLit]

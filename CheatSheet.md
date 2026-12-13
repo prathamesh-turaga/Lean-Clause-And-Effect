@@ -46,6 +46,8 @@
 | `omega` | linear arithmetic over `Nat` and `Int` |
 | `grind` | SMT-style reasoning: congruence closure, E-matching, case splits, arithmetic |
 | `simp_all` | simplifies the goal and every hypothesis with each other |
+| `attribute [local grind] f g` | lets `grind` unfold your definitions `f` and `g`, in this file |
+| `@[grind =] theorem …` | lets `grind` rewrite with this equation by itself |
 | `bv_decide` | bit-blasts a `BitVec` goal to SAT; Lean checks the solver's certificate |
 | `bv_decide?` | the same, and saves the certificate |
 | `bv_check "f.lrat"` | checks a saved certificate, with no solver |
