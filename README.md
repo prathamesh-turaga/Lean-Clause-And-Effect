@@ -26,8 +26,9 @@ on the day.
 ### A1. Install VS Code and the Lean 4 extension
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/).
-2. In VS Code, open the Extensions view (the four-squares icon on the left), search for
-   **Lean 4**, and install the extension published by **leanprover**.
+2. Install the [Lean 4 extension](https://marketplace.visualstudio.com/items?itemName=leanprover.lean4):
+   in VS Code, open the Extensions view (the four-squares icon on the left), search for
+   **Lean 4**, and install the one published by **leanprover**.
 
 ### A2. Install elan (the Lean installer)
 
@@ -40,23 +41,25 @@ these ways:
 * **From a terminal, on Linux or macOS:**
 
   ```bash
-  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+  curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
   ```
 
   Press Enter to accept the default options. Then close the terminal and open a new one.
 
-* **From PowerShell, on Windows:**
+* **From a terminal, on Windows** (Command Prompt, or PowerShell 7.4.1 or newer):
 
   ```powershell
-  curl -O --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.ps1
+  curl -O --location https://elan.lean-lang.org/elan-init.ps1
   powershell -ExecutionPolicy Bypass -f elan-init.ps1
   del elan-init.ps1
   ```
 
-  Then close PowerShell and open a new one.
+  Then close the terminal and open a new one.
 
 To check: in a new terminal, `elan --version` should print a version number.
-The official instructions are at [lean-lang.org/install](https://lean-lang.org/install/).
+Official instructions: [lean-lang.org/install](https://lean-lang.org/install/) (the VS Code
+route), [lean-lang.org/install/manual](https://lean-lang.org/install/manual) (other ways), and
+the [elan page](https://github.com/leanprover/elan) (terminal commands, downloadable releases).
 
 ### A3. Get the workshop files
 
